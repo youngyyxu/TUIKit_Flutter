@@ -823,7 +823,7 @@ packages:
       path: "../room"
       relative: true
     source: path
-    version: "5.4.0+1"
+    version: "5.4.2"
   tencent_live_uikit:
     dependency: "direct main"
     description:
