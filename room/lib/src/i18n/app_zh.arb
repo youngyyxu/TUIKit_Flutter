@@ -747,6 +747,7 @@
   "preRoomJoin": "加入会议",
   "preRoomQuickMeeting": "快速会议",
   "preRoomEditMeetingInfo": "修改会议信息",
+  "preRoomEditMeeting": "修改会议",
   "preRoomEditMeetingSuccess": "修改会议信息成功",
   "preRoomSaveMeeting": "保存",
   "preRoomCancelMeeting": "取消会议",
@@ -763,6 +764,9 @@
     }
   },
   "preRoomBack": "返回",
+  "preRoomCopyInvite": "复制邀请",
+  "preRoomInviteCopied": "邀请信息已复制",
+  "preRoomLabelSep": "：",
   "preRoomEntryPassword": "入会密码",
   "preRoomAddMember": "添加",
   "preRoomJoinSub": "输入会议号",
@@ -881,6 +885,16 @@
     }
   },
   "scheduleTimezone": "时区",
+  "scheduleRemind": "提醒",
+  "scheduleRemindAtStart": "会议开始时",
+  "scheduleRemindBefore": "开始前 {count} 分钟",
+  "@scheduleRemindBefore": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "scheduleParticipants": "参与成员",
   "scheduleMembersCount": "{count} 人",
   "@scheduleMembersCount": {
@@ -892,6 +906,14 @@
   },
   "scheduleMembersMore": "等 {count} 人",
   "@scheduleMembersMore": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleParticipantsTitle": "参与成员（{count}）",
+  "@scheduleParticipantsTitle": {
     "placeholders": {
       "count": {
         "type": "String"
@@ -953,6 +975,7 @@
   "scheduleCancelThink": "再想想",
   "scheduleCancelConfirm": "确定取消",
   "scheduleCancelled": "取消房间成功",
+  "scheduleMeetingCancelled": "取消会议成功",
   "scheduleUpdated": "房间更新成功",
   "scheduleNameSep": "、",
   "scheduleTZUTCMinus1200": "UTC-12:00 (贝克岛)",
@@ -1000,6 +1023,7 @@
       }
     }
   },
+  "scheduleErrorStartTime": "开始时间需晚于当前时间。",
   "scheduleShareTitleInvitePlain": "邀请您加入会议",
 
   "whiteboardAnnotation": "批注",

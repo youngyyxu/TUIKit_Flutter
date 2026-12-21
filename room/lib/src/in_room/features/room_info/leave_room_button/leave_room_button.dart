@@ -6,7 +6,21 @@ import 'package:tencent_conference_uikit/src/i18n/app_localizations.dart';
 import 'package:tencent_conference_uikit/src/in_room/common/room_error/room_error.dart';
 import 'package:tencent_conference_uikit/src/in_room/features/screen_share/screen_share_button_pc/share_controller.dart';
 
-enum RoomExitKind { self, all }
+/// How a room is exited.
+enum RoomExitKind {
+  /// The current user leaves the room.
+  self,
+
+  /// The owner ends the room for everyone.
+  all,
+}
+
+Future<CompletionHandler> exitRoom(RoomExitKind kind) async {
+  await ShareController.instance.stop();
+  return kind == RoomExitKind.all
+      ? await RoomStore.shared.endRoom()
+      : await RoomStore.shared.leaveRoom();
+}
 
 bool _isRoomOwner(RoomInfo? room) {
   final ownerID = room?.roomOwner.userID ?? '';
@@ -47,10 +61,7 @@ class LeaveRoomButtonState extends State<LeaveRoomButton> {
       _isMenuOpen = false;
       _isExiting = true;
     });
-    await ShareController.instance.stop();
-    final result = kind == RoomExitKind.all
-        ? await RoomStore.shared.endRoom()
-        : await RoomStore.shared.leaveRoom();
+    final result = await exitRoom(kind);
     if (result.isSuccess) {
       onExited?.call(kind);
       return;

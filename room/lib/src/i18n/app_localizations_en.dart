@@ -1351,6 +1351,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get preRoomEditMeetingInfo => 'Edit meeting';
 
   @override
+  String get preRoomEditMeeting => 'Edit meeting';
+
+  @override
   String get preRoomEditMeetingSuccess => 'Meeting updated';
 
   @override
@@ -1378,6 +1381,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get preRoomBack => 'Back';
+
+  @override
+  String get preRoomCopyInvite => 'Copy invite';
+
+  @override
+  String get preRoomInviteCopied => 'Invitation copied';
+
+  @override
+  String get preRoomLabelSep => ': ';
 
   @override
   String get preRoomEntryPassword => 'Join password';
@@ -1581,6 +1593,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scheduleTimezone => 'Time zone';
 
   @override
+  String get scheduleRemind => 'Reminder';
+
+  @override
+  String get scheduleRemindAtStart => 'When the meeting starts';
+
+  @override
+  String scheduleRemindBefore(String count) {
+    return 'Minutes before start: $count';
+  }
+
+  @override
   String get scheduleParticipants => 'Participants';
 
   @override
@@ -1591,6 +1614,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String scheduleMembersMore(String count) {
     return '$count people';
+  }
+
+  @override
+  String scheduleParticipantsTitle(String count) {
+    return 'Participants ($count)';
   }
 
   @override
@@ -1722,6 +1750,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scheduleCancelled => 'Cancel room successfully';
 
   @override
+  String get scheduleMeetingCancelled => 'Meeting cancelled successfully';
+
+  @override
   String get scheduleUpdated => 'Room updated successfully';
 
   @override
@@ -1817,6 +1848,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scheduleShareTitleInvitePlain => 'You are invited to a meeting';
+
+  @override
+  String get scheduleErrorStartTime => 'The start time must be later than now.';
 
   @override
   String get whiteboardAnnotation => 'Annotate';

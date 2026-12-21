@@ -506,15 +506,18 @@ class _SelectPanel extends StatelessWidget {
         ),
         boxShadow: tokens.elevation.large,
       ),
-      child: SingleChildScrollView(
-        padding: EdgeInsets.zero,
-        primary: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var index = 0; index < options.length; index += 1)
-              _buildOption(index),
-          ],
+      child: ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.zero,
+          primary: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var index = 0; index < options.length; index += 1)
+                _buildOption(index),
+            ],
+          ),
         ),
       ),
     );

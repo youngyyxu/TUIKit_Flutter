@@ -103,7 +103,14 @@ class _ScreenShareButtonPCState extends State<ScreenShareButtonPC> {
       return;
     }
     _isOpening = true;
+    final roomID = RoomStore.shared.state.currentRoom.value?.roomID ?? '';
     try {
+      if (!await RoomKitConfig.canStartShare()) {
+        return;
+      }
+      if (!mounted || _otherIsSharing()) {
+        return;
+      }
       final data = await SharePickerSource.load(AppLocalizations.of(context));
       if (!mounted) {
         return;
@@ -119,6 +126,11 @@ class _ScreenShareButtonPCState extends State<ScreenShareButtonPC> {
       }
       final source = _sourceOf(result.item);
       if (source == null) {
+        return;
+      }
+      final currentRoomID =
+          RoomStore.shared.state.currentRoom.value?.roomID ?? '';
+      if (roomID.isEmpty || currentRoomID != roomID) {
         return;
       }
       await ShareController.instance.start(source: source);

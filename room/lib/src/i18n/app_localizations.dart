@@ -2462,6 +2462,12 @@ abstract class AppLocalizations {
   /// **'Edit meeting'**
   String get preRoomEditMeetingInfo;
 
+  /// No description provided for @preRoomEditMeeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit meeting'**
+  String get preRoomEditMeeting;
+
   /// No description provided for @preRoomEditMeetingSuccess.
   ///
   /// In en, this message translates to:
@@ -2515,6 +2521,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back'**
   String get preRoomBack;
+
+  /// No description provided for @preRoomCopyInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy invite'**
+  String get preRoomCopyInvite;
+
+  /// No description provided for @preRoomInviteCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation copied'**
+  String get preRoomInviteCopied;
+
+  /// No description provided for @preRoomLabelSep.
+  ///
+  /// In en, this message translates to:
+  /// **': '**
+  String get preRoomLabelSep;
 
   /// No description provided for @preRoomEntryPassword.
   ///
@@ -2828,6 +2852,24 @@ abstract class AppLocalizations {
   /// **'Time zone'**
   String get scheduleTimezone;
 
+  /// No description provided for @scheduleRemind.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get scheduleRemind;
+
+  /// No description provided for @scheduleRemindAtStart.
+  ///
+  /// In en, this message translates to:
+  /// **'When the meeting starts'**
+  String get scheduleRemindAtStart;
+
+  /// No description provided for @scheduleRemindBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes before start: {count}'**
+  String scheduleRemindBefore(String count);
+
   /// No description provided for @scheduleParticipants.
   ///
   /// In en, this message translates to:
@@ -2845,6 +2887,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} people'**
   String scheduleMembersMore(String count);
+
+  /// No description provided for @scheduleParticipantsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Participants ({count})'**
+  String scheduleParticipantsTitle(String count);
 
   /// No description provided for @scheduleParticipantsPlaceholder.
   ///
@@ -3092,6 +3140,12 @@ abstract class AppLocalizations {
   /// **'Cancel room successfully'**
   String get scheduleCancelled;
 
+  /// No description provided for @scheduleMeetingCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting cancelled successfully'**
+  String get scheduleMeetingCancelled;
+
   /// No description provided for @scheduleUpdated.
   ///
   /// In en, this message translates to:
@@ -3277,6 +3331,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You are invited to a meeting'**
   String get scheduleShareTitleInvitePlain;
+
+  /// No description provided for @scheduleErrorStartTime.
+  ///
+  /// In en, this message translates to:
+  /// **'The start time must be later than now.'**
+  String get scheduleErrorStartTime;
 
   /// No description provided for @whiteboardAnnotation.
   ///

@@ -12,13 +12,17 @@ class UserPicker extends StatefulWidget {
   const UserPicker({
     super.key,
     required this.open,
-    this.joinedAndPendingUserIDs = const {},
+    this.isScheduling = false,
+    this.disabledUserIDs = const {},
+    this.initialSelectedUserIDs = const {},
     required this.onConfirm,
     required this.onClose,
   });
 
   final bool open;
-  final Set<String> joinedAndPendingUserIDs;
+  final bool isScheduling;
+  final Set<String> disabledUserIDs;
+  final Set<String> initialSelectedUserIDs;
   final ValueChanged<List<String>> onConfirm;
   final VoidCallback onClose;
 
@@ -31,6 +35,7 @@ class _UserPickerState extends State<UserPicker> {
   final FocusNode _searchFocus = FocusNode();
   final LinkedHashSet<String> _selectedUserIDs = LinkedHashSet<String>();
   late final Listenable _changes = Listenable.merge([
+    RoomKitConfig.contacts,
     ContactStore.shared.state.friendList,
     _search,
   ]);
@@ -49,7 +54,7 @@ class _UserPickerState extends State<UserPicker> {
     if (widget.open && !oldWidget.open) {
       _prepareOpen();
     } else {
-      _selectedUserIDs.removeWhere(widget.joinedAndPendingUserIDs.contains);
+      _selectedUserIDs.removeWhere(widget.disabledUserIDs.contains);
     }
   }
 
@@ -67,8 +72,11 @@ class _UserPickerState extends State<UserPicker> {
       builder: (context, _) {
         final selfUserID =
             LoginStore.shared.loginState.loginUserInfo?.userID.trim() ?? '';
+        final contacts =
+            RoomKitConfig.contacts.value ??
+            ContactStore.shared.state.friendList.value;
         final contactsByUserID = {
-          for (final contact in ContactStore.shared.state.friendList.value)
+          for (final contact in contacts)
             if (contact.userID.trim() != selfUserID) contact.userID: contact,
         };
         final keyword = _search.text.trim().toLowerCase();
@@ -81,7 +89,11 @@ class _UserPickerState extends State<UserPicker> {
                     contact,
               ];
         final selectedContacts = [
-          for (final userID in _selectedUserIDs) ?contactsByUserID[userID],
+          for (final userID in _selectedUserIDs)
+            if (contactsByUserID[userID] case final contact?)
+              contact
+            else if (widget.isScheduling)
+              ContactInfo(userID: userID),
         ];
         return RoomKitTheme.of(context).isMobile
             ? _buildMobilePopup(matchedContacts, selectedContacts)
@@ -379,9 +391,7 @@ class _UserPickerState extends State<UserPicker> {
       separatorBuilder: (_, _) => const SizedBox(height: 2),
       itemBuilder: (context, index) {
         final contact = contacts[index];
-        final isInvited = widget.joinedAndPendingUserIDs.contains(
-          contact.userID,
-        );
+        final isInvited = widget.disabledUserIDs.contains(contact.userID);
         final row = _ContactRow(
           key: ValueKey(contact.userID),
           contact: contact,
@@ -406,13 +416,16 @@ class _UserPickerState extends State<UserPicker> {
 
   String _confirmLabel(List<ContactInfo> selectedContacts) {
     final l10n = AppLocalizations.of(context);
+    if (widget.isScheduling) {
+      return l10n.roomCommonConfirm;
+    }
     return selectedContacts.isEmpty
         ? l10n.userPickerInvite
         : l10n.userPickerInviteCount('${selectedContacts.length}');
   }
 
   VoidCallback? _confirmAction(List<ContactInfo> selectedContacts) {
-    if (selectedContacts.isEmpty) {
+    if (!widget.isScheduling && selectedContacts.isEmpty) {
       return null;
     }
     return () => widget.onConfirm([
@@ -422,8 +435,12 @@ class _UserPickerState extends State<UserPicker> {
 
   void _prepareOpen() {
     _search.clear();
-    _selectedUserIDs.clear();
-    unawaited(_loadFriends());
+    _selectedUserIDs
+      ..clear()
+      ..addAll(widget.initialSelectedUserIDs);
+    if (RoomKitConfig.contacts.value == null) {
+      unawaited(_loadFriends());
+    }
   }
 
   Future<void> _loadFriends() async {
@@ -434,7 +451,7 @@ class _UserPickerState extends State<UserPicker> {
   }
 
   void _toggle(String userID) {
-    if (widget.joinedAndPendingUserIDs.contains(userID)) {
+    if (widget.disabledUserIDs.contains(userID)) {
       return;
     }
     if (!RoomKitTheme.of(context).isMobile && _search.text.trim().isNotEmpty) {

@@ -131,20 +131,21 @@ class _ParticipantViewOverlayState extends State<ParticipantViewOverlay> {
                     ),
                   ),
                 ),
-              Positioned(
-                top: isThumbnail ? 8 : 12,
-                right: isThumbnail ? 8 : 12,
-                child: ParticipantMoreMenu(
-                  participant: participant,
-                  builder: (context, isOpen, onPressed) => _MoreButton(
-                    isVisible: _isHovered || isOpen,
-                    isOpen: isOpen,
-                    compact: isThumbnail,
-                    claimsTap: widget.moreButtonClaimsTap,
-                    onPressed: onPressed,
+              if (widget.streamType == VideoStreamType.camera)
+                Positioned(
+                  top: isThumbnail ? 8 : 12,
+                  right: isThumbnail ? 8 : 12,
+                  child: ParticipantMoreMenu(
+                    participant: participant,
+                    builder: (context, isOpen, onPressed) => _MoreButton(
+                      isVisible: _isHovered || isOpen,
+                      isOpen: isOpen,
+                      compact: isThumbnail,
+                      claimsTap: widget.moreButtonClaimsTap,
+                      onPressed: onPressed,
+                    ),
                   ),
                 ),
-              ),
               Positioned(
                 left: 8,
                 right: 8,

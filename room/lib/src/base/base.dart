@@ -3,6 +3,7 @@ export 'badge/badge.dart';
 export 'behaviors/pressable.dart';
 export 'button/button.dart';
 export 'checkbox/checkbox.dart';
+export 'config/room_kit_config.dart';
 export 'dialog/dialog.dart';
 export 'icon/icon.dart';
 export 'input/input.dart';

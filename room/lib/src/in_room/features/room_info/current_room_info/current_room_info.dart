@@ -275,14 +275,21 @@ class _RoomInfoCardState extends State<_RoomInfoCard> {
     super.dispose();
   }
 
+  String get _joinLink {
+    final link = RoomKitConfig.shareLinkOf(widget.roomID);
+    if (link != null && link.trim().isNotEmpty) {
+      return link.trim();
+    }
+    return '$_webJoinLinkPrefix${Uri.encodeQueryComponent(widget.roomID)}';
+  }
+
   String _buildInvitationText(AppLocalizations l10n) {
-    final encodedRoomID = Uri.encodeQueryComponent(widget.roomID);
     return [
       widget.roomTitle,
       l10n.roomInfoInvitationRoomId(widget.roomID),
       if (widget.password.isNotEmpty)
         l10n.roomInfoInvitationPassword(widget.password),
-      l10n.roomInfoInvitationLink('$_webJoinLinkPrefix$encodedRoomID'),
+      l10n.roomInfoInvitationLink(_joinLink),
     ].join('\n');
   }
 

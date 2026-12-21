@@ -5,7 +5,12 @@ import 'package:tencent_conference_uikit/src/in_room/features/room_info/leave_ro
 import 'package:tencent_conference_uikit/src/in_room/views/conference_view/conference_view_mobile/conference_view_mobile.dart';
 import 'package:tencent_conference_uikit/src/in_room/views/conference_view/conference_view_pc/conference_view_pc.dart';
 
+/// The in-room UI, adaptive for desktop and mobile.
+///
+/// Reads `RoomStore` and `DeviceStore` itself. Render it only while a room
+/// session is active; enter and leave the room through `RoomStore`.
 class ConferenceView extends StatelessWidget {
+  /// Creates the in-room view.
   const ConferenceView({
     super.key,
     this.onExited,
@@ -13,8 +18,13 @@ class ConferenceView extends StatelessWidget {
     this.cameraOn,
   });
 
+  /// Called when the user leaves the room or the room ends.
   final ValueChanged<RoomExitKind>? onExited;
+
+  /// Whether to open the microphone on entry; `null` leaves it unchanged.
   final bool? microphoneOn;
+
+  /// Whether to open the camera on entry; `null` leaves it unchanged.
   final bool? cameraOn;
 
   @override

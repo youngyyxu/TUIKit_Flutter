@@ -240,13 +240,20 @@ class _PopoverPanelState extends State<_PopoverPanel>
         border: Border.all(color: tokens.colors.borderStrong),
         boxShadow: tokens.elevation.large,
       ),
-      child: SingleChildScrollView(
-        child: IntrinsicWidth(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 6.0,
-            children: widget.content,
+      child: ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(
+          scrollbars: false,
+          overscroll: false,
+          physics: const ClampingScrollPhysics(),
+        ),
+        child: SingleChildScrollView(
+          child: IntrinsicWidth(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 6.0,
+              children: widget.content,
+            ),
           ),
         ),
       ),

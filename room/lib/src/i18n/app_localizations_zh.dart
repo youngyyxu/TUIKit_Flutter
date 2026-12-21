@@ -1290,6 +1290,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get preRoomEditMeetingInfo => '修改会议信息';
 
   @override
+  String get preRoomEditMeeting => '修改会议';
+
+  @override
   String get preRoomEditMeetingSuccess => '修改会议信息成功';
 
   @override
@@ -1317,6 +1320,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get preRoomBack => '返回';
+
+  @override
+  String get preRoomCopyInvite => '复制邀请';
+
+  @override
+  String get preRoomInviteCopied => '邀请信息已复制';
+
+  @override
+  String get preRoomLabelSep => '：';
 
   @override
   String get preRoomEntryPassword => '入会密码';
@@ -1489,6 +1501,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get scheduleTimezone => '时区';
 
   @override
+  String get scheduleRemind => '提醒';
+
+  @override
+  String get scheduleRemindAtStart => '会议开始时';
+
+  @override
+  String scheduleRemindBefore(String count) {
+    return '开始前 $count 分钟';
+  }
+
+  @override
   String get scheduleParticipants => '参与成员';
 
   @override
@@ -1499,6 +1522,11 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String scheduleMembersMore(String count) {
     return '等 $count 人';
+  }
+
+  @override
+  String scheduleParticipantsTitle(String count) {
+    return '参与成员（$count）';
   }
 
   @override
@@ -1629,6 +1657,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get scheduleCancelled => '取消房间成功';
 
   @override
+  String get scheduleMeetingCancelled => '取消会议成功';
+
+  @override
   String get scheduleUpdated => '房间更新成功';
 
   @override
@@ -1724,6 +1755,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get scheduleShareTitleInvitePlain => '邀请您加入会议';
+
+  @override
+  String get scheduleErrorStartTime => '开始时间需晚于当前时间。';
 
   @override
   String get whiteboardAnnotation => '批注';

@@ -220,8 +220,7 @@ class _RoomKitDialogSurfaceState extends State<_RoomKitDialogSurface> {
   }
 
   void _cancel() {
-    _dialog.onCancel?.call();
-    _dialog.onClose?.call();
+    (_dialog.onCancel ?? _dialog.onClose)?.call();
   }
 
   void _dismiss() {
@@ -349,19 +348,26 @@ class _RoomKitDialogSurfaceState extends State<_RoomKitDialogSurface> {
                 ),
               if (_dialog.body != null)
                 Flexible(
-                  child: SingleChildScrollView(
-                    child: DefaultTextStyle.merge(
-                      style: TextStyle(
-                        fontSize: isMobile
-                            ? tokens.fontSizes.medium
-                            : tokens.fontSizes.small,
-                        fontWeight: FontWeight.w400,
-                        color: tokens.colors.foregroundSecondary,
-                        height: 1.45,
-                        decoration: TextDecoration.none,
+                  child: ScrollConfiguration(
+                    behavior: ScrollConfiguration.of(context).copyWith(
+                      scrollbars: false,
+                      overscroll: false,
+                      physics: const ClampingScrollPhysics(),
+                    ),
+                    child: SingleChildScrollView(
+                      child: DefaultTextStyle.merge(
+                        style: TextStyle(
+                          fontSize: isMobile
+                              ? tokens.fontSizes.medium
+                              : tokens.fontSizes.small,
+                          fontWeight: FontWeight.w400,
+                          color: tokens.colors.foregroundSecondary,
+                          height: 1.45,
+                          decoration: TextDecoration.none,
+                        ),
+                        textAlign: centered ? TextAlign.center : null,
+                        child: _dialog.body!,
                       ),
-                      textAlign: centered ? TextAlign.center : null,
-                      child: _dialog.body!,
                     ),
                   ),
                 ),

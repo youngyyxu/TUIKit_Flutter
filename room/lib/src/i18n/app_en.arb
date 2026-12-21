@@ -747,6 +747,7 @@
   "preRoomJoin": "Join the meeting",
   "preRoomQuickMeeting": "Quick meeting",
   "preRoomEditMeetingInfo": "Edit meeting",
+  "preRoomEditMeeting": "Edit meeting",
   "preRoomEditMeetingSuccess": "Meeting updated",
   "preRoomSaveMeeting": "Save",
   "preRoomCancelMeeting": "Cancel meeting",
@@ -763,6 +764,9 @@
     }
   },
   "preRoomBack": "Back",
+  "preRoomCopyInvite": "Copy invite",
+  "preRoomInviteCopied": "Invitation copied",
+  "preRoomLabelSep": ": ",
   "preRoomEntryPassword": "Join password",
   "preRoomAddMember": "Add",
   "preRoomJoinSub": "Enter meeting ID",
@@ -881,6 +885,16 @@
     }
   },
   "scheduleTimezone": "Time zone",
+  "scheduleRemind": "Reminder",
+  "scheduleRemindAtStart": "When the meeting starts",
+  "scheduleRemindBefore": "Minutes before start: {count}",
+  "@scheduleRemindBefore": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "scheduleParticipants": "Participants",
   "scheduleMembersCount": "{count} people",
   "@scheduleMembersCount": {
@@ -892,6 +906,14 @@
   },
   "scheduleMembersMore": "{count} people",
   "@scheduleMembersMore": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleParticipantsTitle": "Participants ({count})",
+  "@scheduleParticipantsTitle": {
     "placeholders": {
       "count": {
         "type": "String"
@@ -953,6 +975,7 @@
   "scheduleCancelThink": "Keep it",
   "scheduleCancelConfirm": "Cancel room",
   "scheduleCancelled": "Cancel room successfully",
+  "scheduleMeetingCancelled": "Meeting cancelled successfully",
   "scheduleUpdated": "Room updated successfully",
   "scheduleNameSep": ", ",
   "scheduleTZUTCMinus1200": "UTC-12:00 (Baker Island)",
@@ -1001,6 +1024,7 @@
     }
   },
   "scheduleShareTitleInvitePlain": "You are invited to a meeting",
+  "scheduleErrorStartTime": "The start time must be later than now.",
 
   "whiteboardAnnotation": "Annotate",
   "whiteboardCollapse": "Collapse",

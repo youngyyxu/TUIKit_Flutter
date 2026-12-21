@@ -9,7 +9,7 @@ import 'package:tencent_conference_uikit/src/i18n/roomkit_locale.dart';
 part 'theme_skin.dart';
 part 'theme_tokens.dart';
 
-enum RoomKitThemeMode { light, dark }
+enum RoomKitThemeMode { light, dark, system }
 
 enum RoomKitAccent { blue, green, orange, violet }
 
@@ -29,6 +29,7 @@ final class RoomKitTokens {
     required this.product,
     required RoomKitFormFactor formFactor,
     required this.reduceMotion,
+    required this.fontFamily,
   }) : _theme = _themeValues[themeMode]!,
        _accent = _accentValues[accent]!,
        isMobile = formFactor == RoomKitFormFactor.mobile,
@@ -44,6 +45,8 @@ final class RoomKitTokens {
   final bool supportsHover;
 
   final bool reduceMotion;
+
+  final String? fontFamily;
 
   bool get isLight => _theme.isLight;
 
@@ -71,6 +74,7 @@ abstract final class RoomKitTheme {
   static RoomKitAccent _accent = RoomKitAccent.blue;
   static RoomKitProduct _product = RoomKitProduct.room;
   static RoomKitFormFactor _formFactor = _defaultFormFactor();
+  static String? _fontFamily;
 
   static bool? _reduceMotionOverride;
 
@@ -84,12 +88,14 @@ abstract final class RoomKitTheme {
         : RoomKitFormFactor.desktop;
   }
 
-  static RoomKitThemeMode get themeMode => _themeMode;
+  static RoomKitThemeMode get themeMode => _resolveMode(_themeMode);
   static RoomKitAccent get accent => _accent;
   static RoomKitProduct get product => _product;
   static RoomKitFormFactor get formFactor => _formFactor;
 
   static RoomKitTokens get tokens => _tokens.value;
+
+  static ValueListenable<RoomKitTokens> get listenable => _tokens;
 
   static void update({
     RoomKitThemeMode? themeMode,
@@ -97,13 +103,15 @@ abstract final class RoomKitTheme {
     RoomKitProduct? product,
     RoomKitFormFactor? formFactor,
     bool? reduceMotion,
+    String? fontFamily,
   }) {
     final hasChange =
         (themeMode != null && themeMode != _themeMode) ||
         (accent != null && accent != _accent) ||
         (product != null && product != _product) ||
         (formFactor != null && formFactor != _formFactor) ||
-        (reduceMotion != null && reduceMotion != _reduceMotionOverride);
+        (reduceMotion != null && reduceMotion != _reduceMotionOverride) ||
+        (fontFamily != null && fontFamily != _fontFamily);
     if (!hasChange) {
       return;
     }
@@ -113,6 +121,7 @@ abstract final class RoomKitTheme {
     _product = product ?? _product;
     _formFactor = formFactor ?? _formFactor;
     _reduceMotionOverride = reduceMotion ?? _reduceMotionOverride;
+    _fontFamily = fontFamily ?? _fontFamily;
     _tokens.value = _resolve();
   }
 
@@ -123,6 +132,7 @@ abstract final class RoomKitTheme {
     _product = RoomKitProduct.room;
     _formFactor = _defaultFormFactor();
     _reduceMotionOverride = null;
+    _fontFamily = null;
     _tokens.value = _resolve();
   }
 
@@ -141,25 +151,36 @@ abstract final class RoomKitTheme {
   }
 
   static void _refresh() {
-    if (_reduceMotionOverride != null) {
-      return;
-    }
     final next = _resolve();
-    if (next.reduceMotion != _tokens.value.reduceMotion) {
+    final isBrightnessStale =
+        _themeMode == RoomKitThemeMode.system &&
+        next.isLight != _tokens.value.isLight;
+    if (isBrightnessStale || next.reduceMotion != _tokens.value.reduceMotion) {
       _tokens.value = next;
     }
   }
 
   static RoomKitTokens _resolve() {
     return RoomKitTokens(
-      themeMode: _themeMode,
+      themeMode: _resolveMode(_themeMode),
       accent: _accent,
       product: _product,
       formFactor: _formFactor,
       reduceMotion:
           _reduceMotionOverride ??
           PlatformDispatcher.instance.accessibilityFeatures.disableAnimations,
+      fontFamily: _fontFamily,
     );
+  }
+
+  static RoomKitThemeMode _resolveMode(RoomKitThemeMode mode) {
+    if (mode != RoomKitThemeMode.system) {
+      return mode;
+    }
+    final isDark =
+        WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+        Brightness.dark;
+    return isDark ? RoomKitThemeMode.dark : RoomKitThemeMode.light;
   }
 }
 
@@ -192,6 +213,11 @@ class _RoomKitThemeBindingState extends State<RoomKitThemeBinding>
   }
 
   @override
+  void didChangePlatformBrightness() {
+    RoomKitTheme._refresh();
+  }
+
+  @override
   Widget build(BuildContext context) {
     if (RoomKitTheme.hasBinding(context)) {
       return widget.child;
@@ -207,9 +233,17 @@ class _RoomKitThemeBindingState extends State<RoomKitThemeBinding>
         builder: (context, tokens, child) {
           return _withBaseTextStyle(
             context,
-            IconTheme.merge(
-              data: IconThemeData(color: tokens.colors.foregroundPrimary),
-              child: _RoomKitThemeScope(tokens: tokens, child: child!),
+            tokens,
+            ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context).copyWith(
+                scrollbars: false,
+                overscroll: false,
+                physics: const ClampingScrollPhysics(),
+              ),
+              child: IconTheme.merge(
+                data: IconThemeData(color: tokens.colors.foregroundPrimary),
+                child: _RoomKitThemeScope(tokens: tokens, child: child!),
+              ),
             ),
           );
         },
@@ -236,7 +270,11 @@ class _RoomKitThemeBindingState extends State<RoomKitThemeBinding>
 
   static const List<String> _windowsFontFallback = ['Microsoft YaHei'];
 
-  Widget _withBaseTextStyle(BuildContext context, Widget child) {
+  Widget _withBaseTextStyle(
+    BuildContext context,
+    RoomKitTokens tokens,
+    Widget child,
+  ) {
     final theme = Theme.of(context);
     final fallback = defaultTargetPlatform == TargetPlatform.windows
         ? _windowsFontFallback
@@ -245,7 +283,7 @@ class _RoomKitThemeBindingState extends State<RoomKitThemeBinding>
     final baseStyle = TextStyle(
       inherit: false,
       color: body.color,
-      fontFamily: body.fontFamily,
+      fontFamily: tokens.fontFamily ?? body.fontFamily,
       fontFamilyFallback: fallback ?? body.fontFamilyFallback,
       fontSize: body.fontSize,
       fontWeight: FontWeight.w400,
@@ -254,12 +292,15 @@ class _RoomKitThemeBindingState extends State<RoomKitThemeBinding>
       textBaseline: body.textBaseline,
       decoration: TextDecoration.none,
     );
+    final textTheme = theme.textTheme.apply(
+      fontFamily: tokens.fontFamily,
+      fontFamilyFallback: fallback,
+    );
     return Theme(
       data: theme.copyWith(
-        textTheme: theme.textTheme
-            .apply(fontFamilyFallback: fallback)
-            .copyWith(bodyMedium: baseStyle),
+        textTheme: textTheme.copyWith(bodyMedium: baseStyle),
         primaryTextTheme: theme.primaryTextTheme.apply(
+          fontFamily: tokens.fontFamily,
           fontFamilyFallback: fallback,
         ),
       ),

@@ -316,9 +316,14 @@ class _SettingsContent extends StatelessWidget {
         Expanded(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-            child: SingleChildScrollView(
-              primary: false,
-              child: _SettingsPage(tab: activeTab),
+            child: ScrollConfiguration(
+              behavior: ScrollConfiguration.of(
+                context,
+              ).copyWith(scrollbars: false),
+              child: SingleChildScrollView(
+                primary: false,
+                child: _SettingsPage(tab: activeTab),
+              ),
             ),
           ),
         ),

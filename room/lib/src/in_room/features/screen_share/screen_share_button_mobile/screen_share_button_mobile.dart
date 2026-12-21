@@ -13,6 +13,10 @@ class ScreenShareButtonMobile extends StatelessWidget {
   const ScreenShareButtonMobile({super.key});
 
   void _requestStart(BuildContext context) {
+    unawaited(_startFlow(context));
+  }
+
+  Future<void> _startFlow(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
     final room = RoomStore.shared.state.currentRoom.value;
     final participantState = RoomParticipantStore.create(
@@ -37,6 +41,12 @@ class ScreenShareButtonMobile extends StatelessWidget {
       );
       return;
     }
+    if (!await RoomKitConfig.canStartShare()) {
+      return;
+    }
+    if (!context.mounted) {
+      return;
+    }
     unawaited(
       _confirm(
         context,
@@ -44,11 +54,22 @@ class ScreenShareButtonMobile extends StatelessWidget {
         message: l10n.screenShareSafetyMessage,
         confirmText: l10n.screenShareContinue,
         confirmVariant: RoomKitButtonVariant.primary,
-        onConfirmed: defaultTargetPlatform == TargetPlatform.iOS
-            ? () => unawaited(ScreenShareIOSLauncher.start())
-            : ScreenShareStore.shared.startScreenShare,
+        onConfirmed: () => unawaited(_startShare(room?.roomID ?? '')),
       ),
     );
+  }
+
+  Future<void> _startShare(String roomID) async {
+    final currentRoomID =
+        RoomStore.shared.state.currentRoom.value?.roomID ?? '';
+    if (roomID.isEmpty || currentRoomID != roomID) {
+      return;
+    }
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      await ScreenShareIOSLauncher.start();
+    } else {
+      ScreenShareStore.shared.startScreenShare();
+    }
   }
 
   void _requestStop(BuildContext context) {

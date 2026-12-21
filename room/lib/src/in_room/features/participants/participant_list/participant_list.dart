@@ -143,7 +143,7 @@ class _ParticipantListState extends State<ParticipantList> {
             const ParticipantManageBar(),
             UserPicker(
               open: _isPickerOpen,
-              joinedAndPendingUserIDs: {
+              disabledUserIDs: {
                 for (final participant in [
                   ...joinedParticipants,
                   ...pendingParticipants,
