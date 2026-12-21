@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:atomic_x_core/atomicxcore.dart';
 import 'common/platform/effect_license.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,10 +12,17 @@ import 'login/login_store.dart';
 import 'login/login_view.dart';
 import 'register/register_view.dart';
 import 'home/home_view.dart';
+import 'room/room_home_view.dart';
+
+bool get isDesktopPlatform =>
+    !kIsWeb &&
+    (defaultTargetPlatform == TargetPlatform.macOS || defaultTargetPlatform == TargetPlatform.windows);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  if (!isDesktopPlatform) {
+    await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  }
   final preferences = await SharedPreferences.getInstance();
   Map<String, dynamic> savedTheme = {};
   try {
@@ -25,7 +33,9 @@ Future<void> main() async {
   }
   savedTheme['mode'] = 1;
   await preferences.setString('BaseComponentThemeKey', jsonEncode(savedTheme));
-  unawaited(AppEffectLicense.initialize());
+  if (!isDesktopPlatform) {
+    unawaited(AppEffectLicense.initialize());
+  }
   runApp(const AppUIKit());
 }
 
@@ -48,7 +58,7 @@ class _AppUIKitState extends State<AppUIKit> {
   }
 
   void _authChanged() {
-    if (auth.sessionReady && !_lastReady) unawaited(AppEffectLicense.initialize());
+    if (!isDesktopPlatform && auth.sessionReady && !_lastReady) unawaited(AppEffectLicense.initialize());
     _lastReady = auth.sessionReady;
     if (!auth.sessionReady && !auth.pusherVisible) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -77,7 +87,12 @@ class _AppUIKitState extends State<AppUIKit> {
         debugShowCheckedModeBanner: false,
         navigatorKey: navigator,
         locale: locale.locale,
-        theme: ThemeData(colorSchemeSeed: const Color(0xff006EFF), brightness: Brightness.light, useMaterial3: true),
+        theme: ThemeData(
+          colorSchemeSeed: const Color(0xff006EFF),
+          brightness: Brightness.light,
+          useMaterial3: true,
+          fontFamilyFallback: defaultTargetPlatform == TargetPlatform.windows ? const ['Microsoft YaHei'] : null,
+        ),
         localizationsDelegates: const [
           chat.ChatLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,
@@ -90,13 +105,21 @@ class _AppUIKitState extends State<AppUIKit> {
           builder: (context, _) {
             final state = LoginStore.shared.loginState;
             if (auth.pusherVisible) {
-              return HomeView(key: ValueKey(locale.locale?.languageCode), auth: auth, locale: locale);
+              return HomeView(auth: auth, locale: locale);
             }
             if (!auth.sessionReady || state.loginStatus != LoginStatus.logined || state.loginUserInfo == null) {
               return LoginView(store: auth);
             }
             if (state.loginUserInfo!.nickname?.isNotEmpty != true) return const RegisterView();
-            return HomeView(key: ValueKey(locale.locale?.languageCode), auth: auth, locale: locale);
+            if (isDesktopPlatform) {
+              return RoomHomeView(
+                onRoomChanged: (_) {},
+                onEnteringChanged: (_) {},
+                locale: locale,
+                onLogout: auth.logout,
+              );
+            }
+            return HomeView(auth: auth, locale: locale);
           },
         ),
       ),

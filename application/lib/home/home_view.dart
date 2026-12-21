@@ -39,8 +39,8 @@ class _HomeViewState extends State<HomeView> {
     if (!handled &&
         mounted &&
         !_liveRoom &&
-        !_roomRoom &&
-        !_roomEntering &&
+        !_inMeeting &&
+        !_enteringMeeting &&
         Theme.of(context).platform == TargetPlatform.android) {
       await SystemNavigator.pop();
     }
@@ -51,8 +51,9 @@ class _HomeViewState extends State<HomeView> {
   final _liveActive = ValueNotifier(true);
   int _selected = 1;
   bool _liveRoom = false;
-  bool _roomRoom = false;
-  bool _roomEntering = false;
+  bool _inMeeting = false;
+  bool _enteringMeeting = false;
+  bool _meetingDark = false;
   bool _liveEnabled = true;
   @override
   void initState() {
@@ -67,7 +68,7 @@ class _HomeViewState extends State<HomeView> {
   }
 
   void _select(int value) {
-    if (_selected == value || _liveRoom || _roomRoom || _roomEntering || _selected == 1 && !_liveEnabled) return;
+    if (_selected == value || _liveRoom || _inMeeting || _enteringMeeting || _selected == 1 && !_liveEnabled) return;
     FocusManager.instance.primaryFocus?.unfocus();
     _liveActive.value = value == 1;
     setState(() {
@@ -80,11 +81,15 @@ class _HomeViewState extends State<HomeView> {
     switch (index) {
       case 0:
         return RoomHomeView(
+          locale: widget.locale,
           onRoomChanged: (value) {
-            if (mounted && _roomRoom != value) setState(() => _roomRoom = value);
+            if (mounted && _inMeeting != value) setState(() => _inMeeting = value);
           },
           onEnteringChanged: (value) {
-            if (mounted && _roomEntering != value) setState(() => _roomEntering = value);
+            if (mounted && _enteringMeeting != value) setState(() => _enteringMeeting = value);
+          },
+          onThemeChanged: (isDark) {
+            if (mounted && _meetingDark != isDark) setState(() => _meetingDark = isDark);
           },
         );
       case 1:
@@ -121,13 +126,15 @@ class _HomeViewState extends State<HomeView> {
 
   @override
   Widget build(BuildContext context) {
-    final dark = _selected == 1;
+    final live = _selected == 1;
     final meeting = _selected == 0;
-    final hideBar = dark && _liveRoom || meeting && _roomRoom || _selected == 3 && _depth[3] > 1;
-    final background = dark
+    final dark = live || meeting && _meetingDark;
+    final hideBar =
+        live && _liveRoom || meeting && (_inMeeting || _depth[0] > 1) || _selected == 3 && _depth[3] > 1;
+    final background = live
         ? const Color(0xff101116)
         : meeting
-        ? const Color(0xfff5f4f5)
+        ? (_meetingDark ? const Color(0xff0a0a0a) : const Color(0xfff5f4f5))
         : _selected == 3
         ? chat.BaseThemeProvider.colorsOf(context).bgColorOperate
         : _selected == 4 && _depth[4] > 1
@@ -149,7 +156,9 @@ class _HomeViewState extends State<HomeView> {
               for (final index in _visited)
                 Positioned.fill(
                   key: ValueKey(index),
-                  bottom: index == 1 || index == 0 && _roomRoom || index == 3 && _depth[3] > 1 ? 0 : barHeight,
+                  bottom: index == 1 || index == 0 && (_inMeeting || _depth[0] > 1) || index == 3 && _depth[3] > 1
+                      ? 0
+                      : barHeight,
                   child: Offstage(
                     offstage: index != _selected,
                     child: TickerMode(
@@ -177,7 +186,8 @@ class _HomeViewState extends State<HomeView> {
                           selected: _selected,
                           onSelect: _select,
                           unread: count,
-                          enabled: (!dark || _liveEnabled) && !_roomRoom && !_roomEntering,
+                          dark: dark,
+                          enabled: (!live || _liveEnabled) && !_inMeeting && !_enteringMeeting,
                         ),
                       ),
                     ),
