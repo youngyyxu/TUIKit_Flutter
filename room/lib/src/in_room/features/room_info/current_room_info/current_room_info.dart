@@ -228,7 +228,7 @@ class _RoomInfoChip extends StatelessWidget {
   }
 }
 
-enum _CopyTarget { roomID, password, invitation }
+enum _CopyTarget { roomID, password, link, invitation }
 
 typedef _CopyField = ({
   _CopyTarget target,
@@ -263,9 +263,6 @@ class _RoomInfoCard extends StatefulWidget {
 }
 
 class _RoomInfoCardState extends State<_RoomInfoCard> {
-  static const _webJoinLinkPrefix =
-      'https://web.sdk.qcloud.com/hybrid/room/web-vite-conference-vue3-next/dev/index.html#/home?roomId=';
-
   _CopyTarget? _copiedTarget;
   Timer? _copiedResetTimer;
 
@@ -275,21 +272,17 @@ class _RoomInfoCardState extends State<_RoomInfoCard> {
     super.dispose();
   }
 
-  String get _joinLink {
-    final link = RoomKitConfig.shareLinkOf(widget.roomID);
-    if (link != null && link.trim().isNotEmpty) {
-      return link.trim();
-    }
-    return '$_webJoinLinkPrefix${Uri.encodeQueryComponent(widget.roomID)}';
-  }
+  String get _shareLink =>
+      RoomKitConfig.shareLinkOf(widget.roomID)?.trim() ?? '';
 
   String _buildInvitationText(AppLocalizations l10n) {
+    final shareLink = _shareLink;
     return [
       widget.roomTitle,
       l10n.roomInfoInvitationRoomId(widget.roomID),
       if (widget.password.isNotEmpty)
         l10n.roomInfoInvitationPassword(widget.password),
-      l10n.roomInfoInvitationLink(_joinLink),
+      if (shareLink.isNotEmpty) l10n.roomInfoInvitationLink(shareLink),
     ].join('\n');
   }
 
@@ -297,6 +290,7 @@ class _RoomInfoCardState extends State<_RoomInfoCard> {
     final text = switch (target) {
       _CopyTarget.roomID => widget.roomID,
       _CopyTarget.password => widget.password,
+      _CopyTarget.link => _shareLink,
       _CopyTarget.invitation => _buildInvitationText(
         AppLocalizations.of(context),
       ),
@@ -318,6 +312,7 @@ class _RoomInfoCardState extends State<_RoomInfoCard> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final shareLink = _shareLink;
     final List<_CopyField> fields = [
       (
         target: _CopyTarget.roomID,
@@ -331,6 +326,13 @@ class _RoomInfoCardState extends State<_RoomInfoCard> {
           label: l10n.schedulePassword,
           copyLabel: l10n.scheduleCopyPassword,
           value: widget.password,
+        ),
+      if (shareLink.isNotEmpty)
+        (
+          target: _CopyTarget.link,
+          label: l10n.invitationLink,
+          copyLabel: l10n.scheduleCopyLink,
+          value: shareLink,
         ),
     ];
     if (RoomKitTheme.of(context).isMobile) {

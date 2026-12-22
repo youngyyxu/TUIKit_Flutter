@@ -213,6 +213,15 @@ class _RoomHomeViewState extends State<RoomHomeView> {
     widget.onEnteringChanged(value);
   }
 
+  void _setEntryLoading(bool value, ValueChanged<bool>? onLoadingChanged) {
+    if (onLoadingChanged != null) {
+      onLoadingChanged(value);
+      widget.onEnteringChanged(value);
+    } else {
+      _setBusy(value);
+    }
+  }
+
   void _toggleTheme() {
     setState(() => _isLightTheme = !_isLightTheme);
     _roomKitManager()?.setUIConfig(
@@ -233,16 +242,12 @@ class _RoomHomeViewState extends State<RoomHomeView> {
     required bool microphoneOn,
     required bool cameraOn,
     bool? speakerOn,
-    bool showHomeLoading = true,
+    ValueChanged<bool>? onLoadingChanged,
   }) async {
     if (_busy || _inRoom) return false;
     final roomKit = _roomKitManager();
     if (roomKit == null) return false;
-    if (showHomeLoading) {
-      _setBusy(true);
-    } else {
-      widget.onEnteringChanged(true);
-    }
+    _setEntryLoading(true, onLoadingChanged);
     RoomKitException? failure;
     var entered = false;
     try {
@@ -269,11 +274,7 @@ class _RoomHomeViewState extends State<RoomHomeView> {
     } on RoomKitException catch (error) {
       failure = error;
     } finally {
-      if (showHomeLoading) {
-        _setBusy(false);
-      } else {
-        widget.onEnteringChanged(false);
-      }
+      _setEntryLoading(false, onLoadingChanged);
     }
     if (failure != null && mounted) {
       _handleRoomKitException(failure);
@@ -281,12 +282,42 @@ class _RoomHomeViewState extends State<RoomHomeView> {
     return entered;
   }
 
+  Future<RoomKitException?> _tryJoinRoom(
+    RoomKitManager roomKit,
+    String roomID, {
+    String? password,
+    required bool microphoneOn,
+    required bool cameraOn,
+    bool? speakerOn,
+  }) async {
+    try {
+      await roomKit.join(
+        roomID,
+        RoomKitJoinOptions(
+          container: RoomKitContainer.page(context),
+          password: password,
+          autoOpenMicrophone: microphoneOn,
+          autoOpenCamera: cameraOn,
+        ),
+      );
+      _setInRoom(true);
+      if (speakerOn != null && !_isDesktop) {
+        // DeviceStore retains setAudioRoute for the mobile earpiece/speaker pair.
+        // ignore: deprecated_member_use
+        DeviceStore.shared.setAudioRoute(speakerOn ? AudioRoute.speakerphone : AudioRoute.earpiece);
+      }
+      return null;
+    } on RoomKitException catch (error) {
+      return error;
+    }
+  }
+
   Future<bool> _joinMeeting(
     String rawRoomID, {
     required bool microphoneOn,
     required bool cameraOn,
     bool? speakerOn,
-    bool showHomeLoading = true,
+    ValueChanged<bool>? onLoadingChanged,
   }) async {
     if (_busy || _inRoom) return false;
     final roomKit = _roomKitManager();
@@ -301,55 +332,88 @@ class _RoomHomeViewState extends State<RoomHomeView> {
       return false;
     }
 
-    String? password;
-    while (true) {
-      if (!mounted) return false;
-      if (showHomeLoading) {
-        _setBusy(true);
-      } else {
-        widget.onEnteringChanged(true);
-      }
-      RoomKitException? failure;
-      try {
-        await roomKit.join(
-          id,
-          RoomKitJoinOptions(
-            container: RoomKitContainer.page(context),
-            password: password,
-            autoOpenMicrophone: microphoneOn,
-            autoOpenCamera: cameraOn,
-          ),
-        );
-        _setInRoom(true);
-        if (speakerOn != null && !_isDesktop) {
-          // DeviceStore retains setAudioRoute for the mobile earpiece/speaker pair.
-          // ignore: deprecated_member_use
-          DeviceStore.shared.setAudioRoute(speakerOn ? AudioRoute.speakerphone : AudioRoute.earpiece);
-        }
-        return true;
-      } on RoomKitException catch (error) {
-        failure = error;
-      } finally {
-        if (showHomeLoading) {
-          _setBusy(false);
-        } else {
-          widget.onEnteringChanged(false);
-        }
-      }
-
-      if (!mounted) return false;
-      final wrongPassword = failure.code == _errWrongPassword;
-      if (!wrongPassword && failure.code != _errPasswordRequired) {
-        _handleRoomKitException(failure);
-        return false;
-      }
-      final input = await showDialog<String>(
-        context: context,
-        barrierColor: _theme.overlay,
-        builder: (_) => RoomPasswordDialog(theme: _theme, wrongPassword: password != null && wrongPassword),
+    _setEntryLoading(true, onLoadingChanged);
+    final RoomKitException? error;
+    try {
+      error = await _tryJoinRoom(
+        roomKit,
+        id,
+        microphoneOn: microphoneOn,
+        cameraOn: cameraOn,
+        speakerOn: speakerOn,
       );
-      if (input == null) return false;
-      password = input;
+    } finally {
+      _setEntryLoading(false, onLoadingChanged);
+    }
+    if (error == null) return true;
+    if (!mounted) return false;
+
+    if (error.code == _errPasswordRequired || error.code == _errWrongPassword) {
+      return _promptPassword(
+        roomKit,
+        id,
+        microphoneOn: microphoneOn,
+        cameraOn: cameraOn,
+        speakerOn: speakerOn,
+      );
+    }
+    _handleRoomKitException(error);
+    return false;
+  }
+
+  Future<bool> _promptPassword(
+    RoomKitManager roomKit,
+    String roomID, {
+    required bool microphoneOn,
+    required bool cameraOn,
+    bool? speakerOn,
+  }) async {
+    var entered = false;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      barrierColor: _theme.overlay,
+      builder: (dialogContext) => RoomPasswordDialog(
+        theme: _theme,
+        onSubmit: (password) async {
+          widget.onEnteringChanged(true);
+          final RoomKitException? error;
+          try {
+            error = await _tryJoinRoom(
+              roomKit,
+              roomID,
+              password: password,
+              microphoneOn: microphoneOn,
+              cameraOn: cameraOn,
+              speakerOn: speakerOn,
+            );
+          } finally {
+            widget.onEnteringChanged(false);
+          }
+          if (error == null) {
+            entered = true;
+            if (dialogContext.mounted) _closeDialogRoute(dialogContext);
+            return null;
+          }
+          if (error.code == _errWrongPassword) {
+            return mounted ? AppStrings.of(context, 'roomPasswordWrong') : null;
+          }
+          if (dialogContext.mounted) _closeDialogRoute(dialogContext);
+          if (mounted) _handleRoomKitException(error);
+          return null;
+        },
+      ),
+    );
+    return entered;
+  }
+
+  void _closeDialogRoute(BuildContext dialogContext) {
+    final route = ModalRoute.of(dialogContext);
+    if (route == null || !route.isActive) return;
+    if (route.isCurrent) {
+      Navigator.of(dialogContext).pop();
+    } else {
+      Navigator.of(dialogContext).removeRoute(route);
     }
   }
 
@@ -400,7 +464,13 @@ class _RoomHomeViewState extends State<RoomHomeView> {
       initialMicrophoneOn: _microphoneOn,
       initialSpeakerOn: _speakerOn,
       initialCameraOn: _cameraOn,
-      onSubmit: ({required input, required microphoneOn, required speakerOn, required cameraOn}) {
+      onSubmit: ({
+        required input,
+        required microphoneOn,
+        required speakerOn,
+        required cameraOn,
+        required onLoadingChanged,
+      }) {
         _microphoneOn = microphoneOn;
         _speakerOn = speakerOn;
         _cameraOn = cameraOn;
@@ -410,7 +480,7 @@ class _RoomHomeViewState extends State<RoomHomeView> {
             microphoneOn: microphoneOn,
             cameraOn: cameraOn,
             speakerOn: speakerOn,
-            showHomeLoading: false,
+            onLoadingChanged: onLoadingChanged,
           );
         }
         return _joinMeeting(
@@ -418,7 +488,7 @@ class _RoomHomeViewState extends State<RoomHomeView> {
           microphoneOn: microphoneOn,
           cameraOn: cameraOn,
           speakerOn: speakerOn,
-          showHomeLoading: false,
+          onLoadingChanged: onLoadingChanged,
         );
       },
     );

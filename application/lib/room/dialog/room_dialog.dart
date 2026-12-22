@@ -13,6 +13,7 @@ class RoomDialog extends StatelessWidget {
     this.cancelText,
     this.onCancel,
     this.closable = true,
+    this.confirmLoading = false,
     this.maxWidth = 360,
     this.bodyTopSpacing = 8,
   });
@@ -25,10 +26,12 @@ class RoomDialog extends StatelessWidget {
   final String? cancelText;
   final VoidCallback? onCancel;
   final bool closable;
+  final bool confirmLoading;
   final double maxWidth;
   final double bodyTopSpacing;
 
   void _close(BuildContext context) {
+    if (confirmLoading) return;
     if (onCancel != null) {
       onCancel!();
     } else {
@@ -74,7 +77,7 @@ class RoomDialog extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (closable) _CloseButton(theme: theme, onTap: () => _close(context)),
+                  if (closable) _CloseButton(theme: theme, onTap: confirmLoading ? null : () => _close(context)),
                 ],
               ),
               SizedBox(height: bodyTopSpacing),
@@ -98,7 +101,7 @@ class RoomDialog extends StatelessWidget {
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
                           ),
-                          onPressed: () => _close(context),
+                          onPressed: confirmLoading ? null : () => _close(context),
                           child: Text(cancelText!),
                         ),
                       ),
@@ -111,11 +114,22 @@ class RoomDialog extends StatelessWidget {
                           elevation: 0,
                           backgroundColor: RoomPreTheme.accent,
                           foregroundColor: RoomPreTheme.foregroundOnAccent,
+                          disabledBackgroundColor: RoomPreTheme.accent.withValues(alpha: 0.7),
+                          disabledForegroundColor: RoomPreTheme.foregroundOnAccent,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                           textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
                         ),
-                        onPressed: onConfirm,
-                        child: Text(confirmText),
+                        onPressed: confirmLoading ? null : onConfirm,
+                        child: confirmLoading
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor: AlwaysStoppedAnimation<Color>(RoomPreTheme.foregroundOnAccent),
+                                ),
+                              )
+                            : Text(confirmText),
                       ),
                     ),
                   ),
@@ -127,12 +141,15 @@ class RoomDialog extends StatelessWidget {
       ),
     );
 
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-      child: panel,
+    return PopScope(
+      canPop: !confirmLoading,
+      child: Dialog(
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        child: panel,
+      ),
     );
   }
 }
@@ -141,7 +158,7 @@ class _CloseButton extends StatefulWidget {
   const _CloseButton({required this.theme, required this.onTap});
 
   final RoomPreTheme theme;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   State<_CloseButton> createState() => _CloseButtonState();
@@ -152,8 +169,9 @@ class _CloseButtonState extends State<_CloseButton> {
 
   @override
   Widget build(BuildContext context) {
+    final enabled = widget.onTap != null;
     return MouseRegion(
-      cursor: SystemMouseCursors.click,
+      cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: GestureDetector(
@@ -164,13 +182,13 @@ class _CloseButtonState extends State<_CloseButton> {
           height: 28,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: _hovered ? widget.theme.hover : Colors.transparent,
+            color: enabled && _hovered ? widget.theme.hover : Colors.transparent,
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(
             Icons.close,
             size: 18,
-            color: _hovered ? widget.theme.foregroundPrimary : widget.theme.foregroundSecondary,
+            color: enabled && _hovered ? widget.theme.foregroundPrimary : widget.theme.foregroundSecondary,
           ),
         ),
       ),

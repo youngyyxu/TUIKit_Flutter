@@ -6,10 +6,10 @@ import '../theme/room_theme.dart';
 import 'room_dialog.dart';
 
 class RoomPasswordDialog extends StatefulWidget {
-  const RoomPasswordDialog({super.key, required this.theme, required this.wrongPassword});
+  const RoomPasswordDialog({super.key, required this.theme, required this.onSubmit});
 
   final RoomPreTheme theme;
-  final bool wrongPassword;
+  final Future<String?> Function(String password) onSubmit;
 
   @override
   State<RoomPasswordDialog> createState() => _RoomPasswordDialogState();
@@ -18,8 +18,8 @@ class RoomPasswordDialog extends StatefulWidget {
 class _RoomPasswordDialogState extends State<RoomPasswordDialog> {
   final TextEditingController _controller = TextEditingController();
   bool _obscure = true;
-  bool _isEmpty = false;
-  late bool _wrongPassword = widget.wrongPassword;
+  bool _joining = false;
+  String? _error;
 
   @override
   void dispose() {
@@ -27,23 +27,35 @@ class _RoomPasswordDialogState extends State<RoomPasswordDialog> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
+    if (_joining) return;
     final value = _controller.text.trim();
     if (value.isEmpty) {
-      setState(() => _isEmpty = true);
+      setState(() => _error = AppStrings.of(context, 'roomPasswordHint'));
       return;
     }
-    Navigator.of(context).pop(value);
+    setState(() {
+      _joining = true;
+      _error = null;
+    });
+    try {
+      final error = await widget.onSubmit(value);
+      if (!mounted) return;
+      setState(() {
+        _joining = false;
+        _error = error;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _joining = false);
+      rethrow;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = widget.theme;
-    final error = _isEmpty
-        ? AppStrings.of(context, 'roomPasswordHint')
-        : _wrongPassword
-            ? AppStrings.of(context, 'roomPasswordWrong')
-            : null;
+    final error = _error;
     final borderColor = error != null ? RoomPreTheme.danger : theme.border;
 
     return RoomDialog(
@@ -54,6 +66,7 @@ class _RoomPasswordDialogState extends State<RoomPasswordDialog> {
       cancelText: AppStrings.of(context, 'cancel'),
       onCancel: () => Navigator.of(context).pop(),
       confirmText: AppStrings.of(context, 'roomJoinAction'),
+      confirmLoading: _joining,
       onConfirm: _submit,
       body: Column(
         mainAxisSize: MainAxisSize.min,
@@ -63,6 +76,7 @@ class _RoomPasswordDialogState extends State<RoomPasswordDialog> {
             height: 44,
             child: TextField(
               controller: _controller,
+              enabled: !_joining,
               autofocus: true,
               obscureText: _obscure,
               maxLength: 6,
@@ -71,10 +85,9 @@ class _RoomPasswordDialogState extends State<RoomPasswordDialog> {
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               style: TextStyle(fontSize: 15, color: theme.foregroundPrimary),
               cursorColor: RoomPreTheme.accent,
-              onChanged: (_) => setState(() {
-                _isEmpty = false;
-                _wrongPassword = false;
-              }),
+              onChanged: (_) {
+                if (_error != null) setState(() => _error = null);
+              },
               onSubmitted: (_) => _submit(),
               decoration: InputDecoration(
                 counterText: '',
@@ -105,7 +118,7 @@ class _RoomPasswordDialogState extends State<RoomPasswordDialog> {
                     size: 18,
                     color: theme.foregroundSecondary,
                   ),
-                  onPressed: () => setState(() => _obscure = !_obscure),
+                  onPressed: _joining ? null : () => setState(() => _obscure = !_obscure),
                 ),
               ),
             ),

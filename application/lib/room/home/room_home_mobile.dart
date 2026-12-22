@@ -198,6 +198,7 @@ Future<void> pushRoomMobileEntryPage({
     required bool microphoneOn,
     required bool speakerOn,
     required bool cameraOn,
+    required ValueChanged<bool> onLoadingChanged,
   })
   onSubmit,
 }) {
@@ -250,6 +251,7 @@ class _RoomMobileEntryPage extends StatefulWidget {
     required bool microphoneOn,
     required bool speakerOn,
     required bool cameraOn,
+    required ValueChanged<bool> onLoadingChanged,
   })
   onSubmit;
 
@@ -290,7 +292,6 @@ class _RoomMobileEntryPageState extends State<_RoomMobileEntryPage> {
       return;
     }
     FocusManager.instance.primaryFocus?.unfocus();
-    setState(() => _submitting = true);
     var entered = false;
     try {
       entered = await widget.onSubmit(
@@ -298,12 +299,17 @@ class _RoomMobileEntryPageState extends State<_RoomMobileEntryPage> {
         microphoneOn: _microphoneOn,
         speakerOn: _speakerOn,
         cameraOn: _cameraOn,
+        onLoadingChanged: (loading) {
+          if (mounted && _submitting != loading) {
+            setState(() => _submitting = loading);
+          }
+        },
       );
     } finally {
       if (mounted) {
         if (entered) {
           Navigator.of(context).pop();
-        } else {
+        } else if (_submitting) {
           setState(() => _submitting = false);
         }
       }
