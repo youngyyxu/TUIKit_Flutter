@@ -95,6 +95,7 @@ class _PreRoomStageState extends State<_PreRoomStage> {
   @override
   void initState() {
     super.initState();
+    RoomKitConfig.applyDefaultMirror();
     if (!_isInRoom) {
       DeviceStore.shared.closeLocalMicrophone();
       DeviceStore.shared.closeLocalCamera();

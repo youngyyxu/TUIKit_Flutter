@@ -78,7 +78,7 @@ class _InvitationState extends State<Invitation> {
     setState(() {
       _incomingRoom = room;
       _inviter = call.caller;
-      _remainingSeconds = 30;
+      _remainingSeconds = 60;
     });
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted || _incomingRoom?.roomID.trim() != incomingRoomID) {

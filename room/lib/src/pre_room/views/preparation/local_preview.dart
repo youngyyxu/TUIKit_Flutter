@@ -78,6 +78,12 @@ class _LocalPreViewState extends State<LocalPreView> {
   bool _mainPreviewReady = true;
 
   @override
+  void initState() {
+    super.initState();
+    RoomKitConfig.applyDefaultMirror();
+  }
+
+  @override
   void didUpdateWidget(LocalPreView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.microphoneOn != widget.microphoneOn) {

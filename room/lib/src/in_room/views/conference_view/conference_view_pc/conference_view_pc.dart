@@ -70,6 +70,7 @@ class _ConferenceViewPCState extends State<ConferenceViewPC>
   @override
   void initState() {
     super.initState();
+    RoomKitConfig.applyDefaultMirror();
     final roomID = RoomStore.shared.state.currentRoom.value?.roomID ?? '';
     _screenParticipant = RoomParticipantStore.create(
       roomID,

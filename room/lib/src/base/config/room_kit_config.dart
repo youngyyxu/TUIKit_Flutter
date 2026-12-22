@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:atomic_x_core/atomicxcore.dart';
 import 'package:flutter/foundation.dart';
 
+import 'package:tencent_conference_uikit/src/base/theme/roomkit_theme.dart';
+
 abstract final class RoomKitConfig {
   static final ValueNotifier<List<ContactInfo>?> _contacts = ValueNotifier(
     null,
@@ -11,6 +13,7 @@ abstract final class RoomKitConfig {
   static String? _shareLinkURL;
   static String Function(String roomID)? _shareLinkBuilder;
   static final List<FutureOr<bool?> Function()> _shareChecks = [];
+  static bool _isDefaultMirrorApplied = false;
 
   static ValueListenable<List<ContactInfo>?> get contacts => _contacts;
 
@@ -73,7 +76,16 @@ abstract final class RoomKitConfig {
     return true;
   }
 
-  /// Drops every registered share check, so a new account starts clean.
+  static void applyDefaultMirror() {
+    if (_isDefaultMirrorApplied) {
+      return;
+    }
+    _isDefaultMirrorApplied = true;
+    DeviceStore.shared.switchMirror(
+      RoomKitTheme.tokens.isMobile ? MirrorType.auto : MirrorType.enable,
+    );
+  }
+
   static void clearShareChecks() => _shareChecks.clear();
 
   @visibleForTesting
@@ -82,5 +94,6 @@ abstract final class RoomKitConfig {
     _shareLinkURL = null;
     _shareLinkBuilder = null;
     _shareChecks.clear();
+    _isDefaultMirrorApplied = false;
   }
 }

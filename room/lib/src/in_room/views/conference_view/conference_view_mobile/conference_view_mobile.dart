@@ -64,6 +64,7 @@ class _ConferenceViewMobileState extends State<ConferenceViewMobile>
   @override
   void initState() {
     super.initState();
+    RoomKitConfig.applyDefaultMirror();
     ScreenWakeLock.enable();
     ScreenShareIOSLauncher.attach();
     RoomForegroundService.attach();
