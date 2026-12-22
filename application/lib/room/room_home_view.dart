@@ -10,11 +10,11 @@ import 'package:tencent_conference_uikit/tencent_conference_uikit.dart';
 
 import '../common/app_strings.dart';
 import '../debug/generate_test_user_sig.dart';
-import 'room_dialog.dart';
-import 'room_home_desktop.dart';
-import 'room_home_mobile.dart';
-import 'room_password_dialog.dart';
-import 'room_theme.dart';
+import 'dialog/room_dialog.dart';
+import 'dialog/room_password_dialog.dart';
+import 'home/room_home_desktop.dart';
+import 'home/room_home_mobile.dart';
+import 'theme/room_theme.dart';
 
 class RoomHomeView extends StatefulWidget {
   const RoomHomeView({

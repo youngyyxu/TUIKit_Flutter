@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../common/app_strings.dart';
+import '../../common/app_strings.dart';
+import '../theme/room_theme.dart';
 import 'room_dialog.dart';
-import 'room_theme.dart';
 
 class RoomPasswordDialog extends StatefulWidget {
   const RoomPasswordDialog({super.key, required this.theme, required this.wrongPassword});

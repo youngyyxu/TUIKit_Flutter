@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'room_theme.dart';
+import '../theme/room_theme.dart';
 
 class RoomDialog extends StatelessWidget {
   const RoomDialog({

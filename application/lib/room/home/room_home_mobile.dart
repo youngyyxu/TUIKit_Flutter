@@ -4,9 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:tencent_conference_uikit/tencent_conference_uikit.dart';
 
-import '../common/app_strings.dart';
-import '../mine/settings/profile_image.dart';
-import 'room_theme.dart';
+import '../../common/app_strings.dart';
+import '../../mine/settings/profile_image.dart';
+import '../theme/room_theme.dart';
 
 enum RoomMobileEntryMode { create, join }
 
